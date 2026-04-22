@@ -259,9 +259,11 @@ app.delete('/api/admin/application/:id', requireAdminAuth, async (req, res) => {
 
 app.get('/api/election/current', requireAuth, async (_req, res) => {
   try {
-    const now = new Date();
     const election = await prisma.election.findFirst({
-      where: { status: 'ACTIVE', startDate: { lte: now }, endDate: { gte: now } },
+      where: {
+        status: { in: ['DRAFT', 'ACTIVE'] },
+      },
+      orderBy: { createdAt: 'desc' },
       include: {
         positions: {
           include: {
